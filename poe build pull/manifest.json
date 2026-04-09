@@ -1,0 +1,94 @@
+{
+  "id": "poe-builds",
+  "name": "PoE Builds",
+  "version": "2.0.0",
+  "description": "Look up Path of Exile 1 & 2 meta builds, class guides, and currency prices from poe.ninja — right in Discord.",
+  "author": "EmberStream Studio",
+  "icon": "⚡",
+  "tags": ["path-of-exile", "poe", "poe2", "builds", "arpg", "gaming"],
+
+  "capabilities": [
+    "storage:kv",
+    "discord:send_message",
+    "discord:edit_message",
+    "interaction:respond",
+    "proxy:http"
+  ],
+
+  "proxy_domains": [
+    "poe.ninja",
+    "api.pathofexile.com"
+  ],
+
+  "slash_commands": [
+    {
+      "name": "poe1builds",
+      "description": "Show the current PoE 1 meta — class distribution and top builds (Mirage league)"
+    },
+    {
+      "name": "poe1class",
+      "description": "Look up PoE 1 builds for a specific class",
+      "options": [
+        {
+          "name": "class",
+          "description": "Class name (Marauder, Ranger, Witch, Duelist, Templar, Shadow, Scion)",
+          "type": 3,
+          "required": false,
+          "choices": [
+            { "name": "Marauder", "value": "marauder" },
+            { "name": "Ranger",   "value": "ranger"   },
+            { "name": "Witch",    "value": "witch"    },
+            { "name": "Duelist",  "value": "duelist"  },
+            { "name": "Templar",  "value": "templar"  },
+            { "name": "Shadow",   "value": "shadow"   },
+            { "name": "Scion",    "value": "scion"    }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "poe1currency",
+      "description": "Check PoE 1 currency exchange rates (Mirage league)"
+    },
+    {
+      "name": "poe1league",
+      "description": "Info about the current PoE 1 league (Mirage 3.28)"
+    },
+    {
+      "name": "poe2builds",
+      "description": "Show the current PoE 2 meta — class distribution and top builds (Fate of the Vaal)"
+    },
+    {
+      "name": "poe2class",
+      "description": "Look up PoE 2 builds for a specific class",
+      "options": [
+        {
+          "name": "class",
+          "description": "Class name (Warrior, Sorceress, Ranger, Monk, Witch, Mercenary, Huntress, Druid)",
+          "type": 3,
+          "required": false,
+          "choices": [
+            { "name": "Warrior",   "value": "warrior"   },
+            { "name": "Sorceress", "value": "sorceress" },
+            { "name": "Ranger",    "value": "ranger"    },
+            { "name": "Monk",      "value": "monk"      },
+            { "name": "Witch",     "value": "witch"     },
+            { "name": "Mercenary", "value": "mercenary" },
+            { "name": "Huntress",  "value": "huntress"  },
+            { "name": "Druid",     "value": "druid"     }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "poe2currency",
+      "description": "Check PoE 2 currency exchange rates (Fate of the Vaal)"
+    },
+    {
+      "name": "poe2league",
+      "description": "Info about the current PoE 2 league and upcoming patches"
+    }
+  ],
+
+  "dashboard_manifest": "dashboard_manifest.json"
+}

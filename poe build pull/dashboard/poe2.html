@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+  <script src="/static/mmo-maid-sdk.js"></script>
+  <script src="app.js"></script>
+</head>
+<body>
+
+<div class="section-title"><span class="icon">&#10024;</span> PoE 2 — Fate of the Vaal (0.4.0)</div>
+
+<div class="full-width">
+  <div class="card">
+    <div class="section-title" style="color:var(--poe2)">Class Distribution</div>
+    <div id="class-table"><div class="loading">Loading...</div></div>
+  </div>
+</div>
+
+<div class="full-width">
+  <div class="card">
+    <div class="section-title" style="color:var(--poe2)">Currency Prices</div>
+    <div id="currency-table"><div class="loading">Loading...</div></div>
+  </div>
+</div>
+
+<script>
+MaidSDK.ready(function() {
+  MaidSDK.rpc('get_poe2_classes').then(function(data) {
+    var el = document.getElementById('class-table');
+    if (!data.rows || data.rows.length === 0) { setEmpty(el); return; }
+    el.innerHTML = buildTable([
+      {key:'class', label:'Class'},
+      {key:'count', label:'Characters', align:'right', format:'number'},
+      {key:'pct', label:'Share', align:'right', format:'pct'},
+      {key:'ascendancies', label:'Ascendancies'},
+    ], data.rows);
+  }).catch(function(e) { setEmpty(document.getElementById('class-table'), e.message); });
+
+  MaidSDK.rpc('get_poe2_currency').then(function(data) {
+    var el = document.getElementById('currency-table');
+    if (!data.rows || data.rows.length === 0) { setEmpty(el); return; }
+    el.innerHTML = buildTable([
+      {key:'name', label:'Currency'},
+      {key:'chaos_value', label:'Chaos Value', align:'right', format:'number'},
+      {key:'volume', label:'Volume', align:'right', format:'number'},
+    ], data.rows);
+  }).catch(function(e) { setEmpty(document.getElementById('currency-table'), e.message); });
+});
+</script>
+</body>
+</html>

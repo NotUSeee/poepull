@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+  <script src="/static/mmo-maid-sdk.js"></script>
+  <script src="app.js"></script>
+</head>
+<body>
+
+<div class="section-title"><span class="icon">&#128293;</span> PoE 2 — Class Builds</div>
+
+<div class="grid-2" id="class-grid">
+  <div class="loading" style="grid-column:1/-1;">Loading class data...</div>
+</div>
+
+<script>
+var POE2_CLASSES = [
+  {name:'Warrior',    icon:'\u2694\uFE0F'},
+  {name:'Sorceress',  icon:'\u{1F52E}'},
+  {name:'Ranger',     icon:'\u{1F3F9}'},
+  {name:'Monk',       icon:'\u{1F44A}'},
+  {name:'Witch',      icon:'\u{1F9D9}'},
+  {name:'Mercenary',  icon:'\u{1F52B}'},
+  {name:'Huntress',   icon:'\u{1F5E1}\uFE0F'},
+  {name:'Druid',      icon:'\u{1F43B}'},
+];
+
+MaidSDK.ready(function() {
+  var grid = document.getElementById('class-grid');
+  grid.innerHTML = '';
+
+  POE2_CLASSES.forEach(function(cls) {
+    var card = document.createElement('div');
+    card.className = 'class-card';
+    card.innerHTML = '<div class="class-card-header">' + cls.icon + ' ' + cls.name + ' \u2014 Skills & Uniques</div>' +
+      '<div class="class-card-body" id="poe2-' + cls.name.toLowerCase() + '"><div class="loading">Loading...</div></div>';
+    grid.appendChild(card);
+
+    MaidSDK.rpc('get_class_detail', {game:'poe2', class_name: cls.name}).then(function(data) {
+      var el = document.getElementById('poe2-' + cls.name.toLowerCase());
+      if (!data.rows || data.rows.length === 0) {
+        el.innerHTML = '<div class="empty">No data for ' + cls.name + '</div>';
+        return;
+      }
+      var cols = [
+        {key:'type', label:'Type', tag:true},
+        {key:'name', label:'Name'},
+        {key:'usage', label:'Usage', align:'right'},
+        {key:'detail', label:'Tags'},
+      ];
+      el.innerHTML = buildTable(cols, data.rows);
+    }).catch(function() {
+      document.getElementById('poe2-' + cls.name.toLowerCase()).innerHTML =
+        '<div class="empty">Failed to load</div>';
+    });
+  });
+});
+</script>
+</body>
+</html>

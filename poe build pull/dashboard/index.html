@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+  <script src="/static/mmo-maid-sdk.js"></script>
+  <script src="app.js"></script>
+</head>
+<body>
+
+<div class="section-title"><span class="icon">&#9889;</span> Overview</div>
+
+<div class="grid-3">
+  <div class="card" id="card-total">
+    <div class="stat-label">Total Lookups (7D)</div>
+    <div class="stat-value gold" id="stat-total">&mdash;</div>
+    <div class="stat-sub" id="sub-total"></div>
+  </div>
+  <div class="card" id="card-poe1">
+    <div class="stat-label">PoE 1 Lookups (7D)</div>
+    <div class="stat-value poe1" id="stat-poe1">&mdash;</div>
+    <div class="progress-track"><div class="progress-fill poe1" id="bar-poe1" style="width:0%"></div></div>
+  </div>
+  <div class="card" id="card-poe2">
+    <div class="stat-label">PoE 2 Lookups (7D)</div>
+    <div class="stat-value poe2" id="stat-poe2">&mdash;</div>
+    <div class="progress-track"><div class="progress-fill poe2" id="bar-poe2" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div class="grid-2-1">
+  <div class="card">
+    <div class="section-title">Lookup Trend (7D)</div>
+    <div id="chart-trend" class="chart-container"><div class="loading">Loading...</div></div>
+  </div>
+  <div class="card">
+    <div class="section-title">By Game</div>
+    <div id="chart-split"><div class="loading">Loading...</div></div>
+  </div>
+</div>
+
+<script>
+MaidSDK.ready(function() {
+  // Stat cards
+  Promise.all([
+    MaidSDK.rpc('get_lookup_count'),
+    MaidSDK.rpc('get_poe1_lookups'),
+    MaidSDK.rpc('get_poe2_lookups'),
+  ]).then(function(res) {
+    var total = res[0], poe1 = res[1], poe2 = res[2];
+    var t = total.value || 0, p1 = poe1.value || 0, p2 = poe2.value || 0;
+    document.getElementById('stat-total').textContent = fmt(t);
+    document.getElementById('stat-poe1').textContent = fmt(p1);
+    document.getElementById('stat-poe2').textContent = fmt(p2);
+    if (t > 0) {
+      document.getElementById('bar-poe1').style.width = ((p1/t)*100) + '%';
+      document.getElementById('bar-poe2').style.width = ((p2/t)*100) + '%';
+      document.getElementById('sub-total').textContent = fmt(p1) + ' PoE 1 + ' + fmt(p2) + ' PoE 2';
+    }
+  }).catch(function() {});
+
+  // Trend chart
+  MaidSDK.rpc('get_lookup_trend', {period: '7d'}).then(function(data) {
+    var el = document.getElementById('chart-trend');
+    if (!data || !data.labels || data.labels.length === 0) {
+      setEmpty(el, 'No lookup data yet');
+      return;
+    }
+    el.innerHTML = buildBarChart({labels: data.labels, values: data.series[0].data}, 'gold');
+  }).catch(function() {
+    setEmpty(document.getElementById('chart-trend'), 'Failed to load');
+  });
+
+  // Game split
+  Promise.all([
+    MaidSDK.rpc('get_poe1_lookups'),
+    MaidSDK.rpc('get_poe2_lookups'),
+  ]).then(function(res) {
+    var el = document.getElementById('chart-split');
+    var p1 = res[0].value || 0, p2 = res[1].value || 0;
+    if (p1 === 0 && p2 === 0) {
+      setEmpty(el, 'No lookups yet');
+      return;
+    }
+    el.innerHTML = buildDonutChart([
+      {label: 'PoE 1', value: p1, color: 'var(--poe1)'},
+      {label: 'PoE 2', value: p2, color: 'var(--poe2)'},
+    ]);
+  }).catch(function() {
+    setEmpty(document.getElementById('chart-split'), 'Failed to load');
+  });
+});
+</script>
+</body>
+</html>

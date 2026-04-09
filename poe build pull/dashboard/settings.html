@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+  <script src="/static/mmo-maid-sdk.js"></script>
+  <script src="app.js"></script>
+</head>
+<body>
+
+<div class="section-title"><span class="icon">&#9881;</span> League Configuration</div>
+
+<div style="max-width:480px;">
+  <div class="card">
+    <form id="config-form">
+      <div class="form-group">
+        <label class="form-label" for="poe1_league">PoE 1 League Name</label>
+        <input type="text" id="poe1_league" class="form-input" placeholder="e.g. Mirage" disabled>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="poe2_league">PoE 2 League Name</label>
+        <input type="text" id="poe2_league" class="form-input" placeholder="e.g. Fate of the Vaal" disabled>
+      </div>
+      <button type="submit" class="btn btn-gold" id="save-btn" disabled>Save Configuration</button>
+      <div class="toast" id="toast"></div>
+    </form>
+  </div>
+</div>
+
+<script>
+MaidSDK.ready(function() {
+  var poe1Input = document.getElementById('poe1_league');
+  var poe2Input = document.getElementById('poe2_league');
+  var saveBtn = document.getElementById('save-btn');
+  var toast = document.getElementById('toast');
+
+  // Load current config
+  MaidSDK.rpc('get_config').then(function(data) {
+    var vals = data.values || data || {};
+    poe1Input.value = vals.poe1_league || '';
+    poe2Input.value = vals.poe2_league || '';
+    poe1Input.disabled = false;
+    poe2Input.disabled = false;
+    saveBtn.disabled = false;
+  }).catch(function(e) {
+    toast.className = 'toast error';
+    toast.textContent = 'Failed to load config: ' + e.message;
+  });
+
+  // Save
+  document.getElementById('config-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Saving...';
+    toast.className = 'toast';
+
+    MaidSDK.rpc('save_config', {
+      values: {
+        poe1_league: poe1Input.value.trim(),
+        poe2_league: poe2Input.value.trim(),
+      }
+    }).then(function(res) {
+      if (res.ok) {
+        toast.className = 'toast success';
+        toast.textContent = 'Configuration saved successfully.';
+      } else {
+        toast.className = 'toast error';
+        toast.textContent = res.error || 'Save failed';
+      }
+    }).catch(function(e) {
+      toast.className = 'toast error';
+      toast.textContent = 'Error: ' + e.message;
+    }).finally(function() {
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Save Configuration';
+    });
+  });
+});
+</script>
+</body>
+</html>

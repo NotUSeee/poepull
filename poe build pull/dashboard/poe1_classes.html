@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+  <script src="/static/mmo-maid-sdk.js"></script>
+  <script src="app.js"></script>
+</head>
+<body>
+
+<div class="section-title"><span class="icon">&#128101;</span> PoE 1 — Class Builds</div>
+
+<div class="grid-2" id="class-grid">
+  <div class="loading" style="grid-column:1/-1;">Loading class data...</div>
+</div>
+
+<script>
+var POE1_CLASSES = [
+  {name:'Marauder',  icon:'\u{1F528}'},
+  {name:'Ranger',    icon:'\u{1F3F9}'},
+  {name:'Witch',     icon:'\u{1F9D9}'},
+  {name:'Duelist',   icon:'\u2694\uFE0F'},
+  {name:'Templar',   icon:'\u{1F6E1}\uFE0F'},
+  {name:'Shadow',    icon:'\u{1F5E1}\uFE0F'},
+  {name:'Scion',     icon:'\u2728'},
+];
+
+var COLS = [
+  {key:'type', label:'Type', tag:true, tagClass:''},
+  {key:'name', label:'Name'},
+  {key:'usage', label:'Usage', align:'right'},
+  {key:'detail', label:'Tags'},
+];
+
+MaidSDK.ready(function() {
+  var grid = document.getElementById('class-grid');
+  grid.innerHTML = '';
+
+  POE1_CLASSES.forEach(function(cls) {
+    var card = document.createElement('div');
+    card.className = 'class-card';
+    card.innerHTML = '<div class="class-card-header">' + cls.icon + ' ' + cls.name + ' \u2014 Skills & Uniques</div>' +
+      '<div class="class-card-body" id="poe1-' + cls.name.toLowerCase() + '"><div class="loading">Loading...</div></div>';
+    grid.appendChild(card);
+
+    MaidSDK.rpc('get_class_detail', {game:'poe1', class_name: cls.name}).then(function(data) {
+      var el = document.getElementById('poe1-' + cls.name.toLowerCase());
+      if (!data.rows || data.rows.length === 0) {
+        el.innerHTML = '<div class="empty">No data for ' + cls.name + '</div>';
+        return;
+      }
+      // Add tag classes based on type
+      data.rows.forEach(function(row) {
+        if (row.type === 'Skill') row._typeClass = 'skill';
+        else if (row.type === 'Unique') row._typeClass = 'unique';
+      });
+      var cols = [
+        {key:'type', label:'Type', tag:true},
+        {key:'name', label:'Name'},
+        {key:'usage', label:'Usage', align:'right'},
+        {key:'detail', label:'Tags'},
+      ];
+      el.innerHTML = buildTable(cols, data.rows);
+    }).catch(function() {
+      document.getElementById('poe1-' + cls.name.toLowerCase()).innerHTML =
+        '<div class="empty">Failed to load</div>';
+    });
+  });
+});
+</script>
+</body>
+</html>

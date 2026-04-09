@@ -1,0 +1,11 @@
+{
+  "mode": "iframe",
+  "pages": [
+    { "id": "overview",     "title": "Overview",                  "src": "index.html"       },
+    { "id": "poe1_overview","title": "PoE 1 — Mirage",           "src": "poe1.html"        },
+    { "id": "poe1_classes", "title": "PoE 1 — Class Builds",     "src": "poe1_classes.html" },
+    { "id": "poe2_overview","title": "PoE 2 — Fate of the Vaal", "src": "poe2.html"        },
+    { "id": "poe2_classes", "title": "PoE 2 — Class Builds",     "src": "poe2_classes.html" },
+    { "id": "config",       "title": "Settings",                  "src": "settings.html"    }
+  ]
+}
